@@ -1,0 +1,318 @@
+<!-- This is my index.html file for the Student Course Tracker application -->
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Course Tracker</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+    <div class="app-shell">
+
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <p class="eyebrow">TechSkillUp 3.0</p>
+                <h1>Course<br>Tracker</h1>
+                <p class="sidebar-copy">Keep every course, assignment, deadline, and progress checkpoint in one focused workspace.</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Primary">
+                <button class="nav-link is-active" data-section-link="overview">📊 Overview</button>
+                <button class="nav-link" data-section-link="courses">📚 Courses</button>
+                <button class="nav-link" data-section-link="planner">🗓 Planner</button>
+                <button class="nav-link" data-section-link="settings">⚙️ Settings</button>
+            </nav>
+
+            <section class="sidebar-panel">
+                <h2>Quick actions</h2>
+                <button class="ghost-button" id="quickAddCourseBtn">+ Add course</button>
+                <button class="ghost-button" id="quickAddTaskBtn">+ Add task</button>
+            </section>
+
+            <section class="sidebar-panel spotlight">
+                <h2>Focus mode</h2>
+                <p id="focusMessage">Select a course to see progress, tasks, and deadlines.</p>
+            </section>
+
+            <!-- Theme toggle lives at the bottom of sidebar -->
+            <button class="theme-toggle" id="themeToggleBtn">
+                <span>Toggle theme</span>
+                <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+            </button>
+        </aside>
+
+        <!--  Main content ── -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Academic dashboard</p>
+                    <h2 id="welcomeHeading">Welcome back</h2>
+                </div>
+                <div class="topbar-actions">
+                    <label class="search-field" for="courseSearch">
+                        <span class="sr-only">Search courses</span>
+                        <input type="search" id="courseSearch" placeholder="Search course, instructor, or task" />
+                    </label>
+                    <button class="primary-button" id="addCourseBtn">+ New course</button>
+                </div>
+            </header>
+
+            <!-- Hero card -->
+            <section class="hero-card section-panel" id="overview">
+                <div class="hero-text">
+                    <p class="hero-label">Weekly pulse</p>
+                    <h3>Stay ahead of deadlines and measure real course progress.</h3>
+                    <p class="hero-copy">Track active courses, pending assignments, completion rates, and what needs attention next.</p>
+                </div>
+                <div class="hero-actions">
+                    <button class="primary-button" id="heroAddTaskBtn">Add assignment</button>
+                    <button class="secondary-button" id="jumpToPlannerBtn">View planner</button>
+                </div>
+            </section>
+
+            <!-- Stats row -->
+            <section class="stats-grid" aria-label="Dashboard summary">
+                <article class="stat-card">
+                    <span>Total courses</span>
+                    <strong id="statCourses">0</strong>
+                    <small>All registered study tracks</small>
+                </article>
+                <article class="stat-card accent-sunrise">
+                    <span>Pending tasks</span>
+                    <strong id="statPending">0</strong>
+                    <small>Assignments still open</small>
+                </article>
+                <article class="stat-card accent-ocean">
+                    <span>Completed tasks</span>
+                    <strong id="statCompleted">0</strong>
+                    <small>Marked as done</small>
+                </article>
+                <article class="stat-card accent-forest">
+                    <span>Average progress</span>
+                    <strong id="statProgress">0%</strong>
+                    <small>Across all courses</small>
+                </article>
+            </section>
+
+            <!-- Courses + Detail -->
+            <section class="content-grid">
+                <section class="section-panel courses-panel" id="courses">
+                    <div class="section-header">
+                        <div>
+                            <p class="eyebrow">Courses</p>
+                            <h3>Your learning tracks</h3>
+                        </div>
+                        <div class="filter-group" role="group" aria-label="Course filters">
+                            <button class="chip is-active" data-filter="all">All</button>
+                            <button class="chip" data-filter="active">Active</button>
+                            <button class="chip" data-filter="completed">Completed</button>
+                        </div>
+                    </div>
+                    <div class="course-list" id="courseList"></div>
+                </section>
+
+                <section class="section-panel detail-panel" aria-live="polite">
+                    <div class="section-header">
+                        <div>
+                            <p class="eyebrow">Selected course</p>
+                            <h3 id="detailTitle">Choose a course</h3>
+                        </div>
+                        <button class="secondary-button" id="editCourseBtn" disabled>Edit course</button>
+                    </div>
+
+                    <div id="courseDetailEmpty" class="empty-state is-visible">
+                        <div class="empty-icon">📂</div>
+                        <h4>No course selected</h4>
+                        <p>Add a course or select one from the list to manage assignments.</p>
+                    </div>
+
+                    <div id="courseDetailContent" class="detail-content">
+                        <div class="detail-meta">
+                            <span id="detailInstructor">Instructor</span>
+                            <span id="detailSchedule">Schedule</span>
+                        </div>
+
+                        <div class="progress-block">
+                            <div class="progress-copy">
+                                <span>Course progress</span>
+                                <strong id="detailProgressLabel">0%</strong>
+                            </div>
+                            <div class="progress-track" aria-hidden="true">
+                                <span class="progress-fill" id="detailProgressBar"></span>
+                            </div>
+                        </div>
+
+                        <p class="detail-notes" id="detailNotes"></p>
+
+                        <div class="detail-actions">
+                            <button class="primary-button" id="addTaskBtn">Add task</button>
+                            <button class="ghost-button danger" id="deleteCourseBtn">Delete course</button>
+                        </div>
+
+                        <div class="task-list" id="taskList"></div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Planner + Settings -->
+            <section class="planner-grid">
+                <section class="section-panel" id="planner">
+                    <div class="section-header">
+                        <div>
+                            <p class="eyebrow">Planner</p>
+                            <h3>Upcoming deadlines</h3>
+                        </div>
+                    </div>
+                    <div class="deadline-list" id="deadlineList"></div>
+                </section>
+
+                <section class="section-panel" id="settings">
+                    <div class="section-header">
+                        <div>
+                            <p class="eyebrow">Settings</p>
+                            <h3>Personalize your space</h3>
+                        </div>
+                    </div>
+                    <form id="settingsForm" class="settings-form">
+                        <label>
+                            Student name
+                            <input type="text" id="studentName" placeholder="Enter your name" />
+                        </label>
+                        <label>
+                            Study goal
+                            <input type="text" id="studyGoal" placeholder="Example: Finish 4 courses this term" />
+                        </label>
+                        <div class="settings-actions">
+                            <button type="submit" class="primary-button">Save settings</button>
+                            <button type="button" class="secondary-button" id="resetDataBtn">Reset demo data</button>
+                        </div>
+                    </form>
+                </section>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Course Modal  -->
+    <dialog class="modal" id="courseModal">
+        <div class="modal-inner">
+            <div class="modal-header">
+                <h3 id="courseModalTitle">New course</h3>
+                <button class="icon-button" id="closeCourseModalBtn" aria-label="Close">✕</button>
+            </div>
+            <form id="courseForm" class="modal-form">
+                <input type="hidden" id="courseId" />
+                <div class="two-column-fields">
+                    <label>Course title<input type="text" id="courseTitle" placeholder="e.g. Frontend Foundations" required /></label>
+                    <label>Instructor<input type="text" id="courseInstructor" placeholder="e.g. OLuyesi Olalere" /></label>
+                </div>
+                <div class="two-column-fields">
+                    <label>Schedule<input type="text" id="courseSchedule" placeholder="e.g. Mon / Wed 10:00 AM" /></label>
+                    <label>Status
+                        <select id="courseStatus">
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Theme color<input type="color" id="courseColor" value="#4f46e5" /></label>
+                <label>Notes<textarea id="courseNotes" rows="3" placeholder="Key focus areas, reminders…"></textarea></label>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-button">Save course</button>
+                    <button type="button" class="secondary-button" id="cancelCourseBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Task Modal  -->
+    <dialog class="modal" id="taskModal">
+        <div class="modal-inner">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">New task</h3>
+                <button class="icon-button" id="closeTaskModalBtn" aria-label="Close">✕</button>
+            </div>
+            <form id="taskForm" class="modal-form">
+                <input type="hidden" id="taskId" />
+                <input type="hidden" id="taskCourseId" />
+                <label>Task title<input type="text" id="taskTitle" placeholder="e.g. Complete Chapter 3 exercises" required /></label>
+                <div class="two-column-fields">
+                    <label>Due date<input type="date" id="taskDueDate" /></label>
+                    <label>Priority
+                        <select id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Description<textarea id="taskDescription" rows="2" placeholder="Optional notes…"></textarea></label>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-button">Save task</button>
+                    <button type="button" class="secondary-button" id="cancelTaskBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!--  Templates -->
+    <template id="courseCardTemplate">
+        <div class="course-card">
+            <button class="course-card-button" aria-label="Select course">
+                <div class="course-card-color"></div>
+                <div class="course-card-body">
+                    <strong class="course-name"></strong>
+                    <span class="course-instructor"></span>
+                    <span class="course-schedule"></span>
+                    <div class="mini-progress-track">
+                        <div class="mini-progress-fill"></div>
+                    </div>
+                </div>
+            </button>
+        </div>
+    </template>
+
+    <template id="taskItemTemplate">
+        <div class="task-item">
+            <label class="task-check-wrap">
+                <input type="checkbox" class="task-checkbox" />
+                <span class="task-check-ui"></span>
+            </label>
+            <div class="task-body">
+                <span class="task-title"></span>
+                <span class="task-description"></span>
+                <div class="task-meta">
+                    <span class="task-due"></span>
+                    <span class="priority-badge"></span>
+                </div>
+            </div>
+            <div class="task-controls">
+                <button class="text-button edit-task-btn">Edit</button>
+                <button class="text-button danger delete-task-btn">Delete</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="deadlineItemTemplate">
+        <div class="deadline-item">
+            <div class="deadline-dot"></div>
+            <div class="deadline-body">
+                <span class="deadline-task"></span>
+                <span class="deadline-course"></span>
+            </div>
+            <span class="deadline-date"></span>
+        </div>
+    </template>
+
+    <script src="script.js"></script>
+</body>
+</html>
